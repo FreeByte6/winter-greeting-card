@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>冬日问候卡片</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 20%, #2b4a7a 0%, #16233d 55%, #0b1220 100%);
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden; position: relative;
+  }
+  .card {
+    position: relative; z-index: 2;
+    width: min(520px, 88vw);
+    padding: 46px 40px 40px;
+    border-radius: 26px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.22);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 26px 60px rgba(0,0,0,0.45);
+    text-align: center;
+    color: #eef4ff;
+  }
+  .snowflake-icon { font-size: 40px; line-height: 1; margin-bottom: 16px; opacity: .9; }
+  h1 { font-size: 26px; letter-spacing: 2px; font-weight: 600; margin-bottom: 14px; }
+  .greeting {
+    min-height: 62px;
+    font-size: 17px; line-height: 1.8;
+    color: #cfe0ff;
+    transition: opacity .35s ease;
+  }
+  .greeting.fade { opacity: 0; }
+  .btn {
+    margin-top: 28px;
+    padding: 12px 30px;
+    border: none; border-radius: 999px;
+    background: linear-gradient(135deg, #6ea8ff, #9d7bff);
+    color: #fff; font-size: 15px; letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(110,168,255,0.42);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(110,168,255,0.55); }
+  .btn:active { transform: translateY(0); }
+  .footer { margin-top: 22px; font-size: 12px; color: rgba(255,255,255,0.45); letter-spacing: 1px; }
+  canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+</style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+  <div class="card">
+    <div class="snowflake-icon">❄</div>
+    <h1>冬日问候</h1>
+    <p class="greeting" id="greeting">愿这个冬天的每一阵风，都替你捎去一句温暖。</p>
+    <button class="btn" id="next">换一句祝福</button>
+    <div class="footer">点击按钮，收下不同温度的问候</div>
+  </div>
+
+<script>
+  const lines = [
+    "愿这个冬天的每一阵风，都替你捎去一句温暖。",
+    "天冷了，记得把手揣进口袋，把心事放进热茶里。",
+    "雪落无声，愿你的努力都有回响。",
+    "冬夜再长，也挡不住清晨的第一缕光。",
+    "祝你今冬顺遂，所念之人皆平安。"
+  ];
+  let idx = 0;
+  const el = document.getElementById('greeting');
+  document.getElementById('next').addEventListener('click', () => {
+    el.classList.add('fade');
+    setTimeout(() => {
+      idx = (idx + 1) % lines.length;
+      el.textContent = lines[idx];
+      el.classList.remove('fade');
+    }, 320);
+  });
+
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  let flakes = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  function init() {
+    resize();
+    flakes = Array.from({ length: 90 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 2.2 + 0.6,
+      s: Math.random() * 0.8 + 0.25,
+      d: Math.random() * Math.PI * 2
+    }));
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+    for (const f of flakes) {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      f.y += f.s;
+      f.x += Math.sin(f.d) * 0.35;
+      f.d += 0.01;
+      if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
+      if (f.x > canvas.width) f.x = 0;
+      if (f.x < 0) f.x = canvas.width;
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', init);
+  init();
+  draw();
+</script>
+</body>
+</html>
